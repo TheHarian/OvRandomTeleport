@@ -20,8 +20,6 @@ main_settings:
   max_teleporting: 30
   # Включить ли поддержку PlaceholderAPI?
   papi_support: true
-  # Отправлять ли анонимную статистику (советую не отключать)
-  enable_metrics: true
   # Проверять ли на наличие обновлений (советую не отключать)
   update_checker: true
   # Настройки работы с прокси

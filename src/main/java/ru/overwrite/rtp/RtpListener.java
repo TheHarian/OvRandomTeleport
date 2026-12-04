@@ -246,13 +246,19 @@ public class RtpListener implements Listener {
     }
 
     private Player getDamager(Entity damagerEntity) {
-        return switch (damagerEntity) {
-            case Player p -> p;
-            case Projectile p when p.getShooter() instanceof Player shooter -> shooter;
-            case AreaEffectCloud c when c.getSource() instanceof Player shooter -> shooter;
-            case TNTPrimed t when t.getSource() instanceof Player shooter -> shooter;
-            default -> null;
-        };
+        if (damagerEntity instanceof Player p) {
+            return p;
+        }
+        if (damagerEntity instanceof Projectile p && p.getShooter() instanceof Player shooter) {
+            return shooter;
+        }
+        if (damagerEntity instanceof AreaEffectCloud c && c.getSource() instanceof Player shooter) {
+            return shooter;
+        }
+        if (damagerEntity instanceof TNTPrimed t && t.getSource() instanceof Player shooter) {
+            return shooter;
+        }
+        return null;
     }
 
     @EventHandler(ignoreCancelled = true)

@@ -18,12 +18,6 @@ import ru.overwrite.rtp.configuration.data.CommandMessages;
 import ru.overwrite.rtp.utils.Utils;
 import ru.overwrite.rtp.utils.TimedExpiringMap;
 
-import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.net.URL;
-import java.net.URLConnection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -190,10 +184,6 @@ public class RtpCommand implements TabExecutor {
                 sender.sendMessage(commandMessages.adminHelp());
                 return;
             }
-            case "update": {
-                checkAndUpdatePlugin(sender, plugin);
-                return;
-            }
             case "debug": {
                 Utils.DEBUG = !Utils.DEBUG;
                 String message = "§7Дебаг переключен в значение: "
@@ -204,69 +194,6 @@ public class RtpCommand implements TabExecutor {
             }
             default: {
                 sender.sendMessage(commandMessages.unknownArgument());
-            }
-        }
-    }
-
-    public void checkAndUpdatePlugin(CommandSender sender, OvRandomTeleport plugin) {
-        sender.sendMessage("§6Подождите немного...");
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> Utils.checkUpdates(plugin, version -> {
-            String currentVersion = plugin.getDescription().getVersion();
-
-            if (currentVersion.equals(version)) {
-                sender.sendMessage("§aВы уже используете последнюю версию плагина!");
-            } else {
-                String currentJarName = new File(plugin.getClass().getProtectionDomain().getCodeSource().getLocation().getPath()).getName();
-                String downloadUrl = "https://github.com/OverwriteMC/OvRandomTeleport/releases/download/" + version + "/" + "OvRandomTeleport-" + version + ".jar";
-                try {
-                    File updateFolder = Bukkit.getUpdateFolderFile();
-
-                    if (!updateFolder.exists()) {
-                        if (updateFolder.mkdirs()) {
-                            sender.sendMessage("§aПапка для обновлений не найдена, создали новую.");
-                        } else {
-                            sender.sendMessage("§cНе удалось создать папку для обновлений!");
-                            return;
-                        }
-                    }
-
-                    File targetFile = new File(updateFolder, currentJarName);
-
-                    downloadFile(downloadUrl, targetFile, sender);
-
-                    sender.sendMessage("§aОбновление было загружено успешно!");
-                    sender.sendMessage("§aПерезапустите сервер, чтобы применить обновление.");
-                } catch (IOException ex) {
-                    sender.sendMessage("§cОшибка при загрузке обновления: " + ex.getMessage());
-                }
-            }
-        }));
-    }
-
-    public void downloadFile(String fileURL, File targetFile, CommandSender sender) throws IOException {
-        URL url = new URL(fileURL);
-        URLConnection connection = url.openConnection();
-        int fileSize = connection.getContentLength();
-
-        try (BufferedInputStream in = new BufferedInputStream(connection.getInputStream());
-             FileOutputStream out = new FileOutputStream(targetFile)) {
-
-            byte[] data = new byte[2048];
-            int bytesRead;
-            int totalBytesRead = 0;
-            int lastPercentage = 0;
-
-            while ((bytesRead = in.read(data)) != -1) {
-                out.write(data, 0, bytesRead);
-                totalBytesRead += bytesRead;
-                int progressPercentage = (int) ((double) totalBytesRead / fileSize * 100);
-
-                if (progressPercentage >= lastPercentage + 10) {
-                    lastPercentage = progressPercentage;
-                    int downloadedKB = totalBytesRead / 1024;
-                    int fullSizeKB = fileSize / 1024;
-                    sender.sendMessage("§aЗагрузка: " + downloadedKB + "/" + fullSizeKB + "KB (" + progressPercentage + "%)");
-                }
             }
         }
     }
@@ -303,7 +230,6 @@ public class RtpCommand implements TabExecutor {
                     completions.add("teleport");
                     completions.add("forceteleport");
                     completions.add("forcertp");
-                    completions.add("update");
                     completions.add("debug");
                 }
                 if (args.length > 2 && isForceRtp(args[1])) {

@@ -4,7 +4,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.permission.Permission;
-import org.bstats.bukkit.Metrics;
 import org.bukkit.Server;
 import org.bukkit.command.CommandMap;
 import org.bukkit.command.PluginCommand;
@@ -83,9 +82,6 @@ public final class OvRandomTeleport extends JavaPlugin {
         pluginConfig.setupMessages(config);
         PluginManager pluginManager = server.getPluginManager();
         registerCommand(pluginManager, mainSettings);
-        if (mainSettings.getBoolean("enable_metrics")) {
-            new Metrics(this, 22021);
-        }
         if (pluginManager.isPluginEnabled("Vault")) {
             ServicesManager servicesManager = server.getServicesManager();
             setupEconomy(servicesManager);
